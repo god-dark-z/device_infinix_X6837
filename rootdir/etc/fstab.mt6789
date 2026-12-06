@@ -24,6 +24,14 @@ system_ext /system_ext erofs ro wait,slotselect,avb,logical,first_stage_mount,re
 
 
 
+# NOTE: the two rows per dlkm mount point are deliberate, not a copy/paste bug.
+# fs_mgr treats consecutive fstab entries that share a mount point as ordered
+# alternatives (system/core/fs_mgr/fs_mgr.cpp, mount_with_alternatives): the
+# first row is tried, and if it fails the next row is retried on the *same*
+# dm device with the other filesystem type (the blk_device of the first entry
+# is copied to the following ones). These rows are byte-identical to the
+# working lineage-23.0 (Android 16) fstab, so keep them as the erofs/ext4
+# fallback for a stale or externally flashed dlkm image.
 vendor_dlkm /vendor_dlkm erofs ro wait,slotselect,avb,logical,first_stage_mount,readahead_size_kb=128
 vendor_dlkm /vendor_dlkm ext4 ro wait,slotselect,avb,logical,first_stage_mount,readahead_size_kb=128
 
