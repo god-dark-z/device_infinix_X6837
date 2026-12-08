@@ -9,6 +9,15 @@ KERNEL_PATH := $(DEVICE_PATH)-kernel
 COMMON_GKI_PATH := device/millennium/common-kernel
 CONFIGS_PATH := $(DEVICE_PATH)/configs
 
+# The fenrir bootloader compatibility patches in vendorsetup.sh are required:
+# without them AVB verification fails on fenrir-patched bootloaders and
+# OTA-written slots do not boot. vendorsetup.sh exports this variable when a
+# patch could not be applied, so abort the build instead of shipping a ROM
+# that is known to be broken.
+ifneq ($(FENRIR_PATCHES_FAILED),)
+$(error fenrir compatibility patches failed to apply - see the ERROR output from "source build/envsetup.sh" and re-run it before building)
+endif
+
 # Architecture
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod

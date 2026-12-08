@@ -56,11 +56,59 @@ print("  PATCH %s" % path)
 PYEOF
 }
 
+# Locate the root of the Android source tree.
+#
+# ANDROID_BUILD_TOP is exported by build/envsetup.sh only *after* it sources
+# the vendor setup scripts, so it is normally still unset while this file
+# runs, and $(pwd) is only correct when envsetup.sh was sourced from the tree
+# root. Anchor the lookup on this script's own location instead: vendorsetup.sh
+# always lives inside the source tree, so walking up from it finds the tree
+# root even when build/envsetup.sh was sourced from a subdirectory.
+_fenrir_find_top() {
+    local dir
+
+    dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+    while [ -n "$dir" ] && [ "$dir" != "/" ]; do
+        if [ -f "$dir/build/make/core/envsetup.mk" ]; then
+            echo "$dir"
+            return 0
+        fi
+        dir="$(dirname "$dir")"
+    done
+
+    # Fall back to the environment and the current directory.
+    if [ -n "${ANDROID_BUILD_TOP:-}" ] &&
+            [ -f "${ANDROID_BUILD_TOP}/build/make/core/envsetup.mk" ]; then
+        echo "${ANDROID_BUILD_TOP}"
+        return 0
+    fi
+    if [ -f "build/make/core/envsetup.mk" ]; then
+        pwd
+        return 0
+    fi
+
+    return 1
+}
+
 _fenrir_apply() {
     local ret=0
-    local top="${ANDROID_BUILD_TOP:-$(pwd)}"
+    local top
 
-    echo "- Applying fenrir compatibility patches for lineage-24.0"
+    top="$(_fenrir_find_top)"
+    if [ -z "$top" ]; then
+        {
+            echo ""
+            echo "ERROR: could not locate the Android source tree root."
+            echo "       The fenrir compatibility patches were NOT applied."
+            echo "       Source build/envsetup.sh from the root of the tree"
+            echo "       and re-run before building."
+            echo ""
+        } >&2
+        export FENRIR_PATCHES_FAILED=1
+        return 1
+    fi
+
+    echo "- Applying fenrir compatibility patches for lineage-24.0 (tree: ${top})"
 
     # 1/3  libfs_avb: treat a spoofed green state as unlocked so AVB does not
     #      fail verification on fenrir-patched LKs.
@@ -119,6 +167,11 @@ _fenrir_apply() {
         # OK: an unpatched tree will fail AVB verification on fenrir-patched
         # LKs and OTA-written slots will not boot (update_verifier then marks
         # the update as failed).
+        #
+        # FENRIR_PATCHES_FAILED is exported so that BoardConfig.mk can turn
+        # this into a hard build error: source_vendorsetup() in
+        # build/envsetup.sh ignores the return value of the sourced file, so
+        # on its own the build would continue with an unpatched tree.
         {
             echo ""
             echo "ERROR: one or more fenrir patches could not be applied."
@@ -127,12 +180,15 @@ _fenrir_apply() {
             echo "       verification on fenrir-patched bootloaders."
             echo ""
         } >&2
+        export FENRIR_PATCHES_FAILED=1
         return 1
     else
         echo "OK: fenrir patches in place"
+        export FENRIR_PATCHES_FAILED=
     fi
 
     unset -f _fenrir_patch
+    unset -f _fenrir_find_top
     unset -f _fenrir_apply
 }
 
