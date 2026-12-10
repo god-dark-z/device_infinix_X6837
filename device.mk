@@ -526,9 +526,16 @@ PRODUCT_PACKAGES += \
     vndservice
     
 # Wi-Fi
-# Note: Do NOT set use_pre_u_qpr2_struct or use_pre_baklava_qpr0_struct.
-# Android 17 (Cinnamon) needs the full v3+v4 HAL struct. The SET_IF_NOT_NULL
-# macro safely handles any v4 functions the driver doesn't implement.
+# The vendor Wi-Fi HAL blob (libwifi-hal-mtk.so) is an Android 13 era build and
+# still uses the legacy "pre U-QPR2" function table layout (136 members).
+# libwifi-hal-wrapper copies that vendor table into the AOSP table member by
+# member; if the wrapper is built with the newer 149 member layout the offsets
+# are shifted by 104 bytes and the wrapper hands AOSP the wrong function
+# pointer (e.g. wifi_set_subsystem_restart_handler resolves to
+# wifi_multi_sta_set_primary_connection), which SIGSEGVs
+# android.hardware.wifi-service during boot.
+# Keep the flag set so the wrapper layout matches the vendor blob.
+$(call soong_config_set_bool,mediatek_wifi_hal,use_pre_u_qpr2_struct,true)
 PRODUCT_PACKAGES += \
     libwifi-hal-wrapper:64 \
     wlan_assistant \
