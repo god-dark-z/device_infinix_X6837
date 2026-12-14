@@ -166,6 +166,11 @@ PRODUCT_PACKAGES += \
     android.hardware.fastboot@1.1-impl-mock \
     fastbootd
 
+# Bypass Lock State for Fenrir
+# Consumed by the -DFASTBOOT_BYPASS_LOCK_STATE hunk that vendorsetup.sh applies
+# to system/core/fastboot.
+$(call soong_config_set_bool,fastbootd,bypass_lock_state,true)
+
 # Fingerprint
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint@2.1.vendor:64
@@ -228,6 +233,10 @@ PRODUCT_PACKAGES += \
 
 # Inherit common MediaTek IMS
 $(call inherit-product, vendor/mediatek/ims/ims.mk)
+# Dolby Atmos: LunarisDolby app + Dolby DMS services + vendor blobs
+# (vendor/sony/dolby is a Soong namespace - it must be inherited or its
+#  modules are silently dropped from the product)
+$(call inherit-product, vendor/sony/dolby/setup.mk)
 
 # Include GSI keys
 $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
@@ -341,6 +350,8 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml \
     frameworks/native/data/etc/android.hardware.se.omapi.uicc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.se.omapi.uicc.xml \
     frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml \
+    frameworks/native/data/etc/android.hardware.telephony.cdma.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.cdma.xml \
+    frameworks/native/data/etc/android.hardware.telephony.mbms.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.mbms.xml \
     frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.distinct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.distinct.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
@@ -507,14 +518,11 @@ TARGET_RECOVERY_DEVICE_MODULES += \
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi)
 
-# MTK Bypass Charge
-$(call inherit-product, vendor/mtk-bypass-charge/mtk.mk)
-
-# Transsion Camera
-$(call inherit-product, vendor/transsion-camera/camera.mk)
-
-# MindTheGapps
-$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 
 # Inherit the proprietary files
+# Built-in Messages (SMS) app was missing from the app drawer
+PRODUCT_PACKAGES += \
+    messaging \
+    com.android.messaging.allowlist
+
 $(call inherit-product, vendor/infinix/X6837/X6837-vendor.mk)

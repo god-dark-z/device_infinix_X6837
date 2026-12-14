@@ -147,7 +147,7 @@ ro.lmk.kill_timeout_ms=50
 ro.lmk.stall_limit_critical=40
 
 # Media
-media.c2.hal.selection=aidl
+media.c2.hal.selection=hidl
 debug.mediatek.disp_decompress=1
 debug.stagefright.c2inputsurface=-1
 media.c2.dmabuf.padding=3072
@@ -246,7 +246,9 @@ persist.vendor.radio.mtk_dsbp_support=2
 persist.vendor.radio.mtk_ps2_rat=L/W/G
 persist.vendor.radio.mtk_ps3_rat=W/G
 persist.vendor.radio.smart.data.switch=1
-persist.vendor.vilte_support=1
+# ViLTE is off by default: with vilte_support=1 the modem never completes IMS enable. init.mt6789.rc enables it when the
+# carrier config reports VT.
+persist.vendor.vilte_support=0
 persist.vendor.viwifi_support=1
 persist.vendor.volte_support=1
 persist.vendor.vonr_setting_support=1
@@ -317,7 +319,7 @@ ro.surface_flinger.enable_frame_rate_override=false
 
 # SoC
 ro.soc.manufacturer=Mediatek
-ro.soc.model=MT6789V/CD
+ro.soc.model=MediaTek Helio G99
 
 # TEE
 ro.vendor.mtk_tee_gp_support=1
@@ -350,3 +352,7 @@ vendor.usb.controller=musb-hdrc
 
 # Zygote
 zygote.critical_window.minute=10
+
+# 0 selects the AOSP enableUiccApplications path; the default 1 selects the MTK ITelephonyEx path, which does not exist
+# in AOSP and makes SIM on/off fail.
+ro.vendor.mtk_sim_card_onoff=0

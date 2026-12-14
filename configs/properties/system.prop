@@ -64,7 +64,6 @@ ro.netflix.signup=1
 
 # IMS
 persist.dbg.volte_avail_ovr=1
-persist.dbg.vt_avail_ovr=1
 persist.dbg.wfc_avail_ovr=1
 
 # Performance
@@ -98,3 +97,6 @@ persist.sys.fuse.passthrough.enable=true
 # Override Animation
 persist.sys.activity_anim_perf_override=true
 is_expressive_design_enabled=true
+
+#cmera
+ro.infinity.camera=108MP + 2MP + 2MP

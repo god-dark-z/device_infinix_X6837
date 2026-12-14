@@ -4,5 +4,5 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_X6837.mk
+PRODUCT_MAKEFILES := $(LOCAL_DIR)/infinity_X6837.mk
+COMMON_LUNCH_CHOICES := infinity_X6837-userdebug infinity_X6837-user
