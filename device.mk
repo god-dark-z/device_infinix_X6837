@@ -137,6 +137,15 @@ PRODUCT_COPY_FILES += \
 # Dalvik configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
+# UI sound effects (keypress / lock / unlock / dock / NFC / screenshot).
+# These files live in frameworks/base/data/sounds/AudioPackage14.mk and are
+# installed to $(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/.
+# SoundEffectsHelper loads them from /product/media/audio/ui/ first and only
+# falls back to /system/media/audio/ui/, so without this inherit the device
+# has no keypress and no lock/unlock sounds (audio server logs
+# "effects loading completed, no effects to load").
+$(call inherit-product-if-exists, frameworks/base/data/sounds/AudioPackage14.mk)
+
 # Display
 PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.3-service
