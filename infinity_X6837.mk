@@ -25,30 +25,21 @@ PRODUCT_GMS_CLIENTID_BASE := android-transsion
 PRODUCT_SYSTEM_NAME := X6837-OP
 PRODUCT_SYSTEM_DEVICE := X6837
     
-# ---------------------------------------------------------------------------
 # Build fingerprint
 #
-# The tree shipped a stale Android-13 fingerprint string while the build is
-# actually Android 17 / CP2A.260605.016, and AOSP's auto-generated system
-# fingerprint embedded the build variant ("userdebug") plus the build-user
-# placeholder ("eng.androi") as its incremental. Both make the device look
-# tampered with to Play Integrity and to attestation checks.
+# As shipped by the device tree (reverted to the original hardcoded value).
+# Fingerprint (build / system / product / vendor)
 #
-# We pin one fingerprint for every partition (system, product, vendor, odm).
-# The incremental comes from BUILD_NUMBER (exported by the build script and
-# written to out/soong/build_number.txt by Soong), so it always matches
-# ro.build.version.incremental.
-#
-# The "=" (lazy) assignment matters: BUILD_ID, PLATFORM_VERSION and
-# BUILD_NUMBER_FROM_FILE are only known when config.mk expands the
-# fingerprint, which happens after this product file is parsed.
-# ---------------------------------------------------------------------------
-INFINITY_BUILD_FINGERPRINT = Infinix/$(TARGET_PRODUCT)/$(TARGET_DEVICE):$(PLATFORM_VERSION)/$(BUILD_ID)/$(BUILD_NUMBER_FROM_FILE):user/release-keys
+# Every partition must report the SAME certified stock Infinix build string.
+# Play Integrity only grants MEETS_DEVICE_INTEGRITY when the device
+# fingerprint matches a build in Google certified-device list, so this value
+# must stay identical to the original stock one:
+#   Infinix/X6837-OP/Infinix-X6837:13/TP1A.220624.014/240929V1624:user/release-keys
+# A custom fingerprint (e.g. Infinix/infinity_X6837/X6837:17/...) makes Play
+# Store report "device not certified" and downgrades the verdict to basic.
+INFINITY_BUILD_FINGERPRINT = Infinix/X6837-OP/Infinix-X6837:13/TP1A.220624.014/240929V1624:user/release-keys
 BUILD_FINGERPRINT = $(INFINITY_BUILD_FINGERPRINT)
 BUILD_SYSTEM_FINGERPRINT = $(INFINITY_BUILD_FINGERPRINT)
-
-# ro.product.build.fingerprint is missing on this device (the product partition
-# is merged into system), so the system and product partitions disagree.
 PRODUCT_PROPERTIES += ro.product.build.fingerprint=$(INFINITY_BUILD_FINGERPRINT)
 
 # Time
